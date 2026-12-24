@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+- **Tooltips**: the name of a button now shows in Logic's own style, sooner than the grey one of your system, and also when you reach the button with **Tab**.
+- **App list**: a line sets the smaller apps, from Rapport on, apart in the list behind Logic's icon.
+
 ## 0.1.0 (2026-12-24)
 
 - **Logic** is our app for truth tables and proofs, in your browser at logic.scholarkit.app.
