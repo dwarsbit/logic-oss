@@ -4,9 +4,10 @@ import {
   check,
   endOf,
   openAt,
+  writeCites,
   type Checked,
   type Cite,
-} from "./check";
+} from "./check.js";
 import {
   BOTTOM,
   instance,
@@ -15,12 +16,13 @@ import {
   names,
   not,
   same,
+  show,
   type Formula,
   type Quantified,
-} from "./formula";
-import { counterexample, type World } from "./models";
-import type { ProofDoc, RuleId } from "./model";
-import { apply, results, type Source } from "./rules";
+} from "./formula.js";
+import { counterexample, type World } from "./models.js";
+import type { Line, ProofDoc, RuleId } from "./model.js";
+import { apply, results, type Source } from "./rules.js";
 
 /**
  * Finds the next useful step of a proof, never more than one: Logic helps someone along and leaves
@@ -87,13 +89,14 @@ interface State {
 
 const TIME = 250;
 
-export function hint(doc: ProofDoc): Hint {
+/** `until` is when to give up, as a time: with quantifiers there can be a lot to look at. */
+export function hint(doc: ProofDoc, until = Infinity): Hint {
   const checked = check(doc);
   const { lines, verdicts, scopes, conclusion } = checked;
   if (!conclusion || lines.some(({ rule, formula }) => rule === "PR" && !formula))
     return { is: "unreadable" };
   if (checked.done) return { is: "done" };
-  const finder = new Finder(doc.rules.off);
+  const finder = new Finder(doc.rules.off, until);
 
   // A line written ahead, or with a wrong reason, comes first.
   const gap = verdicts.findIndex(
@@ -208,7 +211,15 @@ const MOST_FOUND = 200;
 const MOST_TRIES = 200;
 
 class Finder {
-  constructor(private readonly off: readonly RuleId[]) {}
+  constructor(
+    private readonly off: readonly RuleId[],
+    private readonly until: number,
+  ) {}
+
+  /** How long one search for a world may take. */
+  private get time(): number {
+    return Math.max(0, Math.min(TIME, this.until - Date.now()));
+  }
 
   private can(rule: RuleId): boolean {
     return !this.off.includes(rule);
@@ -219,7 +230,7 @@ class Finder {
     const all = [
       ...new Map(state.known.map(({ formula }) => [key(formula), formula])).values(),
     ];
-    const { world } = counterexample(all, goal, 3, TIME);
+    const { world } = counterexample(all, goal, 3, this.time);
     return world;
   }
 
@@ -229,7 +240,7 @@ class Finder {
     const question = [...new Set(all.map(key))].sort().join("\n") + "\n\n" + key(goal);
     const before = this.known.get(question);
     if (before !== undefined) return before;
-    const answer = counterexample(all, goal, 3, TIME).world === null;
+    const answer = counterexample(all, goal, 3, this.time).world === null;
     this.known.set(question, answer);
     return answer;
   }
@@ -396,7 +407,7 @@ class Finder {
     aims: Aim[],
     start: { goal: Formula; left: number; again: boolean },
   ): Found | null {
-    if (aims.length > 12 || start.left-- <= 0) return null;
+    if (aims.length > 12 || start.left-- <= 0 || Date.now() > this.until) return null;
     const write = ({ formula, rule, cites }: Reached): Found => ({
       aims,
       step: { do: "write", formula, rule, cites, ends },
@@ -722,6 +733,38 @@ class Finder {
     );
     return [...own, ...used];
   }
+}
+
+/**
+ * A whole proof of an argument, by doing what each hint says, or null when that gets nowhere in
+ * time. For an answer to show someone afterwards: to help with a proof there is `hint`.
+ */
+export function prove(
+  doc: ProofDoc,
+  { most = 60, time = 1_000 }: { most?: number; time?: number } = {},
+): ProofDoc | null {
+  const until = Date.now() + time;
+  let own = { ...doc, lines: [] as Line[] };
+  while (own.lines.length < most && Date.now() < until) {
+    const found = hint(own, until);
+    if (found.is === "done") return own;
+    if (found.is !== "step") return null;
+    own = { ...own, lines: [...own.lines, lineOf(found.step, own)] };
+  }
+  return null;
+}
+
+/** The line a step adds under the last one. */
+export function lineOf(step: Step, doc: ProofDoc): Line {
+  const depth = (doc.lines.at(-1)?.depth ?? 0) - step.ends;
+  return step.do === "assume"
+    ? { depth: depth + 1, text: show(step.formula), rule: "AS", cites: "" }
+    : {
+        depth,
+        text: show(step.formula),
+        rule: step.rule,
+        cites: writeCites(step.cites),
+      };
 }
 
 /** The first name that isn't in any of these. */

@@ -17,6 +17,7 @@ COPY packages/tsconfig packages/tsconfig
 COPY packages/eslint-config/package.json packages/eslint-config/
 COPY packages/editor/package.json packages/editor/
 COPY packages/logic/package.json packages/logic/
+COPY packages/logic-editor/package.json packages/logic-editor/
 COPY packages/small-app/package.json packages/small-app/
 COPY packages/argdown/package.json packages/argdown/
 COPY packages/diagrams/package.json packages/diagrams/
@@ -36,6 +37,7 @@ COPY apps/logic/package.json apps/logic/
 RUN pnpm install --frozen-lockfile --ignore-scripts --filter @scholarkit/logic-app...
 COPY packages/editor packages/editor
 COPY packages/logic packages/logic
+COPY packages/logic-editor packages/logic-editor
 COPY packages/small-app packages/small-app
 COPY packages/argdown packages/argdown
 COPY packages/diagrams packages/diagrams

@@ -1,7 +1,14 @@
-import { key, sentences, show, within, type Connective, type Formula } from "./formula";
-import { formulaTexts, type TableDoc } from "./model";
-import { formulaOf } from "./formula";
-import { find, tableOf } from "./truth";
+import {
+  key,
+  sentences,
+  show,
+  within,
+  type Connective,
+  type Formula,
+} from "./formula.js";
+import { formulaTexts, type TableDoc } from "./model.js";
+import { formulaOf } from "./formula.js";
+import { find, tableOf } from "./truth.js";
 
 type Roll = (below: number) => number;
 

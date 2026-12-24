@@ -6,7 +6,7 @@ import {
   type Mark,
   type Picture,
   type Point,
-} from "./picture";
+} from "./picture.js";
 
 /**
  * A picture as a PDF of its own size, with lines and text that stay sharp in a paper. It uses the

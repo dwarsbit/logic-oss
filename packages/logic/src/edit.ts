@@ -1,5 +1,12 @@
-import { endOf, fullLines, premisesOf, readCites, scopesOf, writeCite } from "./check";
-import type { Line, ProofDoc } from "./model";
+import {
+  endOf,
+  fullLines,
+  premisesOf,
+  readCites,
+  scopesOf,
+  writeCite,
+} from "./check.js";
+import type { Line, ProofDoc } from "./model.js";
 
 /** A changed proof, and the line to go on with, counted from 0 with the premises. */
 export interface Edit {

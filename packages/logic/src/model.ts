@@ -1,6 +1,6 @@
-import { readFormula, type Reading } from "./formula";
-import type { World } from "./models";
-import type { Mode } from "./truth";
+import { readFormula, type Reading } from "./formula.js";
+import type { World } from "./models.js";
+import type { Mode } from "./truth.js";
 
 /** The documents of Logic: kept in the browser, in a file, and whole in a link. */
 

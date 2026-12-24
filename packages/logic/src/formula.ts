@@ -134,7 +134,8 @@ function scan(text: string): Token[] {
     const word = /[a-zA-Z]/.test(text[at - 1] ?? "") ? null : WORD.exec(text);
     if (word) {
       const kind = WORDS[word[0]];
-      found.push({ kind, text: word[0], at, end: at + word[0].length });
+      const own = kind in SIGNS ? SIGNS[kind as keyof typeof SIGNS] : word[0];
+      found.push({ kind, text: own, at, end: at + word[0].length });
       at += word[0].length;
       continue;
     }
@@ -442,18 +443,21 @@ export const asTyped = (text: string): string =>
     .replace(/\\\//g, "∨")
     .replace(/(?<!_)\|(?!_)/g, "∨")
     .replace(/(?<=[\p{L}\p{N})₀-₉] )v(?= )/gu, "∨")
-    .replace(/\\(forall|exists|neg|land|lor|to|bot)(?= )/g, (_, name: string) => {
-      const signs: Record<string, string> = {
-        forall: "∀",
-        exists: "∃",
-        neg: "¬",
-        land: "∧",
-        lor: "∨",
-        to: "→",
-        bot: "⊥",
-      };
-      return signs[name];
-    });
+    .replace(
+      /\\(neg|land|lor|to|bot)(?= )|(?<![\p{L}\\])\\?(forall|exists)(?= )/gu,
+      (_, sign?: string, quantifier?: string) => {
+        const signs: Record<string, string> = {
+          forall: "∀",
+          exists: "∃",
+          neg: "¬",
+          land: "∧",
+          lor: "∨",
+          to: "→",
+          bot: "⊥",
+        };
+        return signs[(sign ?? quantifier)!];
+      },
+    );
 
 export function piecesOf(formula: Formula): Piece[] {
   const inside = (own: Formula, brackets: boolean): Piece[] =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { check } from "./check";
+import { check } from "./check.js";
 import {
   addLine,
   assume,
@@ -7,8 +7,8 @@ import {
   endSubproof,
   removeLine,
   setPremises,
-} from "./edit";
-import { proof, written } from "./testing";
+} from "./edit.js";
+import { proof, written } from "./testing.js";
 
 const start = () =>
   proof(

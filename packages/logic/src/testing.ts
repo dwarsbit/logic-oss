@@ -1,8 +1,8 @@
-import { premisesOf, writeCites, type Checked } from "./check";
-import { show, type Connective, type Formula } from "./formula";
-import { hint } from "./hint";
-import { emptyProof, type Line, type ProofDoc } from "./model";
-import { findWorld } from "./models";
+import { premisesOf, type Checked } from "./check.js";
+import { type Connective, type Formula } from "./formula.js";
+import { hint, lineOf } from "./hint.js";
+import { emptyProof, type Line, type ProofDoc } from "./model.js";
+import { findWorld } from "./models.js";
 
 /** Numbers that look random and are the same on every run. */
 export function dice(seed: number) {
@@ -48,19 +48,7 @@ export function follow(start: ProofDoc, most = 150): { doc: ProofDoc; end: strin
   for (let i = 0; i < most; i++) {
     const found = hint(doc);
     if (found.is !== "step") return { doc, end: found.is };
-    const { step } = found;
-    const above = doc.lines.at(-1);
-    const depth = (above?.depth ?? 0) - step.ends + (step.do === "assume" ? 1 : 0);
-    const line: Line =
-      step.do === "assume"
-        ? { depth, text: show(step.formula), rule: "AS", cites: "" }
-        : {
-            depth,
-            text: show(step.formula),
-            rule: step.rule,
-            cites: writeCites(step.cites),
-          };
-    doc = { ...doc, lines: [...doc.lines, line] };
+    doc = { ...doc, lines: [...doc.lines, lineOf(found.step, doc)] };
   }
   return { doc, end: "too long" };
 }

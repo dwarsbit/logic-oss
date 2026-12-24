@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { check, type Problem } from "./check";
-import { proof } from "./testing";
+import { check, type Problem } from "./check.js";
+import { proof } from "./testing.js";
 
 const problem = (
   text: string,

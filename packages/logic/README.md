@@ -18,4 +18,4 @@ The engine of [Logic](../../apps/logic): formulas, truth tables, proofs, counter
 
 The rules and their names are those of _forall x: Calgary_. The tests check them against truth tables and small worlds rather than against themselves, and follow the hints to the end of hundreds of random arguments.
 
-Everything exports from `src/index.ts`; there is no build step.
+Everything exports from `src/index.ts`, and Vite apps use it from there without a build. Node services import `@scholarkit/logic/node`, which `pnpm build` makes in `dist/`.

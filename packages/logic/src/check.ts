@@ -5,9 +5,9 @@ import {
   same,
   type Formula,
   type Quantified,
-} from "./formula";
-import type { ProofDoc, RuleId } from "./model";
-import { apply, CITES, isSubproof, ruleIn, type Source } from "./rules";
+} from "./formula.js";
+import type { ProofDoc, RuleId } from "./model.js";
+import { apply, CITES, isSubproof, ruleIn, type Source } from "./rules.js";
 
 /** One thing a line cites: a line, or a subproof with its first and last line. From 1 up. */
 export type Cite = { line: number } | { from: number; to: number };

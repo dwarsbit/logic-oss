@@ -1,7 +1,7 @@
-import { fullLines, scopesOf, check } from "./check";
-import { tidy } from "./formula";
-import { glyphsOf, LOW, widthOf, type Face, type Glyph, type Style } from "./glyphs";
-import type { World } from "./models";
+import { fullLines, scopesOf, check } from "./check.js";
+import { tidy } from "./formula.js";
+import { glyphsOf, LOW, widthOf, type Face, type Glyph, type Style } from "./glyphs.js";
+import type { World } from "./models.js";
 import {
   dressed,
   readTable,
@@ -9,10 +9,10 @@ import {
   type Look,
   type ProofDoc,
   type TableDoc,
-} from "./model";
-import { ruleName } from "./rules";
-import { find, tableOf, value } from "./truth";
-import { treeOf, type TreeNode } from "./tree";
+} from "./model.js";
+import { ruleName } from "./rules.js";
+import { find, tableOf, value } from "./truth.js";
+import { treeOf, type TreeNode } from "./tree.js";
 
 export interface Point {
   x: number;

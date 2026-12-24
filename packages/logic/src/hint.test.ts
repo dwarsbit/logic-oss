@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { check } from "./check";
-import { show } from "./formula";
-import { hint } from "./hint";
-import { emptyProof, type RuleId } from "./model";
-import { counterexample } from "./models";
-import { dice, follow, proof, someFormula, unsound, written } from "./testing";
+import { check } from "./check.js";
+import { show } from "./formula.js";
+import { hint, prove } from "./hint.js";
+import { emptyProof, type RuleId } from "./model.js";
+import { counterexample } from "./models.js";
+import { dice, follow, proof, someFormula, unsound, written } from "./testing.js";
 
 const DERIVED: RuleId[] = ["DS", "MT", "DNE", "LEM", "DeM", "CQ"];
 
@@ -96,5 +96,31 @@ describe("hints", () => {
   it("give a reason for a line that has none", () => {
     const doc = proof("Q  ifE 1, 2\nR", ["P → Q", "P", "Q → R"], "R");
     expect(hint(doc)).toMatchObject({ is: "reason", line: 5, rule: "ifE" });
+  });
+});
+
+describe("a whole proof", () => {
+  it("is found, and checks", () => {
+    const found = prove({
+      ...emptyProof("Test"),
+      premises: ["P → Q", "¬Q"],
+      conclusion: "¬P",
+    });
+    expect(found && check(found).done).toBe(true);
+  });
+
+  it("isn't there without a valid argument, and gives up in time", () => {
+    const doc = { ...emptyProof("Test"), premises: ["P → Q", "Q"], conclusion: "P" };
+    expect(prove(doc)).toBeNull();
+    const from = Date.now();
+    prove(
+      {
+        ...emptyProof("Test"),
+        premises: ["∀x(S(x) → ∃y(B(y) ∧ R(x, y)))"],
+        conclusion: "∀x∃y(S(x) → (B(y) ∧ R(x, y)))",
+      },
+      { time: 300 },
+    );
+    expect(Date.now() - from).toBeLessThan(1_500);
   });
 });

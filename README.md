@@ -48,6 +48,8 @@ It runs in the browser, at
   conclusion is false, to look at or to make yourself.
 - **Your textbook's way**: choose the signs, the rules and their names.
 - **Export**: LaTeX code, SVG, PNG and PDF.
+- **Save to a project**: with a Scholarkit account, put your work in Cursive,
+  Polemic or Binder, and open it from there again.
 - **Links**: a link holds a copy of the whole document.
 
 ## The Scholarkit apps
@@ -69,8 +71,9 @@ Logic is one of nine open-source apps for students and academics.
 ## Develop
 
 Logic is a React app in `src/`, on the engine in `packages/logic`.
-Documents stay in the browser's local storage. The Scholarkit server is only
-asked who is signed in, to show the account.
+Documents stay in the browser's local storage. Signing in and saving to a
+project go through Scholarkit's server, with the dialogs in
+`packages/project-files`. Everything else works without it.
 
 This repository mirrors Logic's folder in the Scholarkit monorepo, where
 it is developed, and is updated with every change there. Pull requests are
@@ -112,11 +115,11 @@ pnpm build        # the browser app, into dist-web
   ([README](packages/logic/README.md))
 - `packages/small-app`: what our small apps share, such as the kept documents
   and links ([README](packages/small-app/README.md))
-- `src/App.tsx`: the header and the view of the open document
-- `src/components`: the sheet (`TableView.tsx`, `ProofView.tsx`,
-  `WorldView.tsx`) and the dialogs
-- `src/lib/words.tsx`: what the engine finds, in words
-- `src/lib/new.ts`: the sets of rules to start from
+- `packages/logic-editor`: the screens, which Cursive shows too: tables,
+  proofs, trees and counterexamples
+  ([README](packages/logic-editor/README.md))
+- `src/App.tsx`: the header around the open document
+- `src/components`: the start page and the export dialog
 - `docker/web`: the image of the browser build, which Scholarkit's
   **Logic web image** workflow pushes to
   `ghcr.io/dwarsbit/scholarkit-logic-web`

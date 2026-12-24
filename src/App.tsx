@@ -1,25 +1,55 @@
+import { signInPage } from "@scholarkit/account-menu/addresses";
+import { messageOf } from "@scholarkit/editor/components/Dialog";
+import { ServerError } from "@scholarkit/editor/lib/account";
 import { t } from "@scholarkit/i18n";
 import type { Doc } from "@scholarkit/logic";
+import {
+  DocView,
+  openLogic,
+  StoreContext,
+  viewOf,
+  type View,
+} from "@scholarkit/logic-editor";
 import { useAccount, type AccountState } from "@scholarkit/project-files";
 import { historyKey, toast, Toaster } from "@scholarkit/small-app";
 import { useEffect, useState } from "react";
 import { ExportDialog } from "./components/ExportDialog";
 import { Header } from "./components/Header";
-import { ProofView } from "./components/ProofView";
-import { SettingsDialog } from "./components/SettingsDialog";
+import { SavedIn } from "./components/Save";
 import { StartView } from "./components/StartView";
-import { TableView } from "./components/TableView";
-import { server } from "./lib/account";
-import { LookContext } from "./lib/look";
-import { openLogic } from "./lib/open-file";
-import { useCounterexample } from "./lib/search";
-import { openLinked, redo, replace, startSaving, undo, useShelf } from "./lib/shelf";
-import { firstView, isFirstOrder, viewsOf, type View } from "./lib/views";
+import { openWork, server } from "./lib/projects";
+import {
+  openLinked,
+  redo,
+  replace,
+  shelf,
+  startSaving,
+  undo,
+  useShelf,
+} from "./lib/shelf";
 
 const openLink = () => {
   if (!openLinked())
     toast({ text: t("This link is incomplete. Ask for it again, or copy all of it.") });
 };
+
+/** Opens the work a project's page or item leads to: `?project=<id>&file=<path>`. */
+async function openAddressed() {
+  const url = new URL(window.location.href);
+  const project = url.searchParams.get("project");
+  const file = url.searchParams.get("file");
+  if (!project || !file) return;
+  try {
+    openWork(await server.openWork("logic", project, file));
+  } catch (error) {
+    if (error instanceof ServerError && error.status === 401)
+      return window.location.assign(signInPage(url.href));
+    toast({ text: messageOf(error) });
+  }
+  window.history.replaceState(null, "", url.pathname);
+}
+
+const STORE = { ...shelf, saved: (doc: Doc) => <SavedIn doc={doc} /> };
 
 export function App() {
   const { docs, open } = useShelf();
@@ -29,6 +59,7 @@ export function App() {
 
   useEffect(() => {
     openLink();
+    void openAddressed();
     window.addEventListener("hashchange", openLink);
     const stop = startSaving(() =>
       toast({
@@ -61,50 +92,52 @@ export function App() {
   }, [id]);
 
   return (
-    <div
-      className="app"
-      // A file dropped anywhere opens.
-      onDragOver={(event) => {
-        if (event.dataTransfer.types.includes("Files")) event.preventDefault();
-      }}
-      onDrop={(event) => {
-        const files = [...event.dataTransfer.files];
-        if (!files.length) return;
-        event.preventDefault();
-        void (async () => {
-          for (const file of files) await openLogic(file);
-        })();
-      }}
-    >
-      {doc ? (
-        <Open
-          key={doc.id}
-          docs={docs}
-          doc={doc}
-          chosen={views[doc.id]}
-          session={session}
-          onView={(view) => {
-            setViews({ ...views, [doc.id]: view });
-            if (doc.kind === "proof" && (view === "lines" || view === "tree"))
-              replace({ ...doc, view });
-          }}
-        />
-      ) : (
-        <>
-          <Header
+    <StoreContext value={STORE}>
+      <div
+        className="app sk-app sk-logic"
+        // A file dropped anywhere opens.
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+        }}
+        onDrop={(event) => {
+          const files = [...event.dataTransfer.files];
+          if (!files.length) return;
+          event.preventDefault();
+          void (async () => {
+            for (const file of files) await openLogic(file, shelf.add);
+          })();
+        }}
+      >
+        {doc ? (
+          <Open
+            key={doc.id}
             docs={docs}
-            doc={undefined}
-            view="table"
-            onView={() => {}}
-            onSettings={() => {}}
-            onExport={() => {}}
-            {...session}
+            doc={doc}
+            chosen={views[doc.id]}
+            session={session}
+            onView={(view) => {
+              setViews({ ...views, [doc.id]: view });
+              if (doc.kind === "proof" && (view === "lines" || view === "tree"))
+                replace({ ...doc, view });
+            }}
           />
-          <StartView docs={docs} />
-        </>
-      )}
-      <Toaster />
-    </div>
+        ) : (
+          <>
+            <Header
+              docs={docs}
+              doc={undefined}
+              view="table"
+              onView={() => {}}
+              onSettings={() => {}}
+              onExport={() => {}}
+              {...session}
+            />
+            <StartView docs={docs} account={session.account} />
+          </>
+        )}
+        <Toaster />
+      </div>
+    </StoreContext>
   );
 }
 
@@ -123,49 +156,28 @@ function Open({
   onView: (view: View) => void;
 }) {
   const [dialog, setDialog] = useState<"settings" | "export" | null>(null);
-  // Changing the formulas can change which views there are.
-  const all = viewsOf(doc).map(({ view }) => view);
-  const view =
-    chosen && !all.includes(chosen)
-      ? chosen === "table" || chosen === "world"
-        ? all.at(-1)!
-        : firstView(doc)
-      : (chosen ?? firstView(doc));
-  const settings = () => setDialog("settings");
+  const view = viewOf(doc, chosen);
   return (
-    <LookContext value={doc.look}>
+    <>
       <Header
         docs={docs}
         doc={doc}
         view={view}
         onView={onView}
-        onSettings={settings}
+        onSettings={() => setDialog("settings")}
         onExport={() => setDialog("export")}
         {...session}
       />
-      {doc.kind === "table" ? (
-        <TableView doc={doc} view={view} onSettings={settings} />
-      ) : (
-        <ProofView doc={doc} view={view} onView={onView} onSettings={settings} />
+      <DocView
+        doc={doc}
+        view={view}
+        onView={onView}
+        settings={dialog === "settings"}
+        onSettings={(open) => setDialog(open ? "settings" : null)}
+      />
+      {dialog === "export" && (
+        <ExportDialog doc={doc} onClose={() => setDialog(null)} />
       )}
-      {dialog === "settings" && (
-        <SettingsDialog doc={doc} onClose={() => setDialog(null)} />
-      )}
-      {dialog === "export" && <Export doc={doc} onClose={() => setDialog(null)} />}
-    </LookContext>
+    </>
   );
-}
-
-/** Looks for the counterexample first, so that it can be exported too. */
-function Export({ doc, onClose }: { doc: Doc; onClose: () => void }) {
-  const argument =
-    doc.kind === "proof" && isFirstOrder(doc) && !doc.world
-      ? {
-          premises: doc.premises.filter((text) => text.trim()),
-          conclusion: doc.conclusion,
-        }
-      : null;
-  const found = useCounterexample(argument);
-  const world = doc.kind === "proof" ? (doc.world ?? found?.world ?? null) : null;
-  return <ExportDialog doc={doc} world={world} onClose={onClose} />;
 }

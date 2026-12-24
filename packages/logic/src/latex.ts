@@ -1,9 +1,15 @@
-import { check, fullLines, readCites, scopesOf } from "./check";
-import { formulaOf, layOut, tidy } from "./formula";
-import { readTable, written, type Look, type ProofDoc, type TableDoc } from "./model";
-import { ruleName } from "./rules";
-import { treeOf, type TreeNode } from "./tree";
-import { tableOf, value } from "./truth";
+import { check, fullLines, readCites, scopesOf } from "./check.js";
+import { formulaOf, layOut, tidy } from "./formula.js";
+import {
+  readTable,
+  written,
+  type Look,
+  type ProofDoc,
+  type TableDoc,
+} from "./model.js";
+import { ruleName } from "./rules.js";
+import { treeOf, type TreeNode } from "./tree.js";
+import { tableOf, value } from "./truth.js";
 
 const SIGNS: Record<string, string> = {
   "¬": "\\neg ",

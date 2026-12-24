@@ -1,40 +1,23 @@
 import { t } from "@scholarkit/i18n";
 import { rich } from "@scholarkit/i18n/react";
 import { BUTTON, Dialog, PRIMARY_BUTTON } from "@scholarkit/editor/components/Dialog";
-import { toPdf, toSvg, type Doc, type World } from "@scholarkit/logic";
+import { toPdf, type Doc } from "@scholarkit/logic";
+import { FILE_END, svgOf, useExports, type Export } from "@scholarkit/logic-editor";
 import { download, fileName, toast, toPng } from "@scholarkit/small-app";
 import { FileText, Image as ImageIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import cursive from "@/assets/cursive.svg";
 import polemic from "@/assets/polemic.svg";
-import { exportsOf, type Export } from "@/lib/exports";
-import { FILE_END } from "@/lib/open-file";
 
 type Way = "polemic" | "cursive" | "picture" | "file";
 
 const PNG_SCALE = 3;
 const WHITE = "#ffffff";
 
-/** A picture with its fonts inside. */
-async function svgOf(own: Export, paper?: string, scale = 1): Promise<string> {
-  const { css } = await import("@/lib/picture-fonts");
-  const picture = own.picture("katex");
-  if (!picture) throw new Error("No picture");
-  return toSvg(picture, { css, paper, scale });
-}
 const pngOf = async (own: Export) => toPng(await svgOf(own, WHITE, PNG_SCALE));
 
-export function ExportDialog({
-  doc,
-  world,
-  onClose,
-}: {
-  doc: Doc;
-  /** The counterexample on screen, if there is one. */
-  world: World | null;
-  onClose: () => void;
-}) {
-  const parts = exportsOf(doc, world);
+export function ExportDialog({ doc, onClose }: { doc: Doc; onClose: () => void }) {
+  const parts = useExports(doc);
   const [way, setWay] = useState<Way>(parts.length ? "polemic" : "file");
   const [name, setName] = useState(
     doc.kind === "proof" && doc.view === "tree" ? t("Tree") : "",

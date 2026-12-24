@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { formulaOf, show } from "./formula";
-import { counterexample, isTrue } from "./models";
-import { dice, someFormula } from "./testing";
-import { find, repair, steps, tableOf } from "./truth";
+import { formulaOf, show } from "./formula.js";
+import { counterexample, isTrue } from "./models.js";
+import { dice, someFormula } from "./testing.js";
+import { find, repair, steps, tableOf } from "./truth.js";
 
 const table = (...texts: string[]) => tableOf(texts.map((text) => formulaOf(text)!));
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- **Save**: with a Scholarkit account, save your tables and proofs to a project in Cursive, Polemic or Binder, on every plan. Open them again with **Open from a project…**, or with **Open in Logic** in Binder. In Cursive you change them on the page itself.
+- **Saved in…**: a table or proof from a project shows where it is saved above its name, and whether you changed it since.
+- The bar under a proof keeps all its buttons in view in a narrow window, and its first button now says **New line**.
+- Signs typed as words, such as `forall x` or `P and Q`, turn into signs. `forall` used to become unreadable when you left the field.
+
 ## 0.1.1 (2026-12-24)
 
 - **Tooltips**: the name of a button now shows in Logic's own style, sooner than the grey one of your system, and also when you reach the button with **Tab**.

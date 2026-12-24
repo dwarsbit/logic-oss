@@ -7,8 +7,8 @@ import {
   same,
   show,
   tidy,
-} from "./formula";
-import { dice, someFormula } from "./testing";
+} from "./formula.js";
+import { dice, someFormula } from "./testing.js";
 
 const trouble = (text: string) => {
   try {
@@ -46,6 +46,13 @@ describe("formulas", () => {
 
   it("change signs while typing", () => {
     expect(asTyped("P -> Q")).toBe("P → Q");
+    expect(asTyped("forall x (P(x) -> \\exists y")).toBe("∀ x (P(x) → ∃ y");
+    expect(asTyped("(exists x")).toBe("(∃ x");
+  });
+
+  it("keep what a sign as a word means when they are tidied", () => {
+    expect(tidy("forall x(P(x) and Q(x))")).toBe("∀x(P(x) ∧ Q(x))");
+    expect(tidy("not P or Q")).toBe("¬P ∨ Q");
   });
 
   it("read back what they write", () => {

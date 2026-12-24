@@ -1,18 +1,29 @@
+import type { Account } from "@scholarkit/editor/lib/account";
 import { t } from "@scholarkit/i18n";
 import type { Doc } from "@scholarkit/logic";
-import { PreviewCard } from "@scholarkit/small-app";
+import {
+  KindIcon,
+  StartExamples,
+  StartFile,
+  StartKinds,
+} from "@scholarkit/logic-editor";
+import { OpenWork } from "@scholarkit/project-files";
 import { FolderOpen, X } from "lucide-react";
-import { EXAMPLES } from "@/lib/examples";
-import { newProof, newTable } from "@/lib/new";
-import { openFile } from "@/lib/open-file";
-import { add, show } from "@/lib/shelf";
-import { ExamplePreview } from "./ExamplePreview";
+import { useState } from "react";
+import { openWork, server } from "@/lib/projects";
+import { show } from "@/lib/shelf";
 import { closeDoc } from "./Header";
-import { KindIcon } from "./KindIcon";
 
 /** The page to start something new, and the first thing a new reader sees. */
-export function StartView({ docs }: { docs: readonly Doc[] }) {
+export function StartView({
+  docs,
+  account,
+}: {
+  docs: readonly Doc[];
+  account: Account | null | undefined;
+}) {
   const first = !docs.length;
+  const [opening, setOpening] = useState(false);
   return (
     <main className="start">
       <div>
@@ -20,22 +31,11 @@ export function StartView({ docs }: { docs: readonly Doc[] }) {
         {first && (
           <p className="start-lead">
             {t(
-              "Work out a truth table, or write a proof and see for every line whether it follows. Then take it to your paper or homework. Your work stays in this browser.",
+              "Work out a truth table, or write a proof and see for every line whether it follows. Then take it to your paper or homework. Your work stays in this browser until you save it to a project.",
             )}
           </p>
         )}
-        <div className="start-kinds">
-          <button type="button" onClick={() => add(newTable(docs))}>
-            <KindIcon kind="table" />
-            <b>{t("Truth table")}</b>
-            <small>{t("For an argument, a formula or two to compare")}</small>
-          </button>
-          <button type="button" onClick={() => add(newProof(docs))}>
-            <KindIcon kind="proof" />
-            <b>{t("Proof")}</b>
-            <small>{t("Natural deduction, in lines or as a tree")}</small>
-          </button>
-        </div>
+        <StartKinds />
         {!first && (
           <>
             <h2>{t("Your work")}</h2>
@@ -63,22 +63,25 @@ export function StartView({ docs }: { docs: readonly Doc[] }) {
             </div>
           </>
         )}
-        <h2>{t("Examples")}</h2>
-        <div className="start-examples">
-          {EXAMPLES.map(({ id, name, kind, make }) => (
-            <PreviewCard key={id} preview={() => <ExamplePreview doc={make()} />}>
-              <button type="button" onClick={() => add(make())}>
-                <KindIcon kind={kind} />
-                {name}
-              </button>
-            </PreviewCard>
-          ))}
-        </div>
-        <h2>{t("From a file")}</h2>
-        <button type="button" className="button" onClick={() => void openFile()}>
-          <FolderOpen aria-hidden />
-          {t("Open a file…")}
-        </button>
+        <StartExamples />
+        {account && (
+          <>
+            <h2>{t("From a project")}</h2>
+            <button type="button" className="button" onClick={() => setOpening(true)}>
+              <FolderOpen aria-hidden />
+              {t("Open from a project…")}
+            </button>
+            {opening && (
+              <OpenWork
+                server={server}
+                kind="logic"
+                onOpen={openWork}
+                onClose={() => setOpening(false)}
+              />
+            )}
+          </>
+        )}
+        <StartFile />
       </div>
     </main>
   );

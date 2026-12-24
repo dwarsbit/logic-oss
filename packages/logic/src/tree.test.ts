@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { check } from "./check";
-import { proof } from "./testing";
-import { treeOf, type Tree, type TreeNode } from "./tree";
+import { check } from "./check.js";
+import { proof } from "./testing.js";
+import { treeOf, type Tree, type TreeNode } from "./tree.js";
 
 const drawn = ({ text, rule, closes, closed, above }: TreeNode): string =>
   `${above.length ? `(${above.map(drawn).join(" ; ")}) ` : ""}${text}${

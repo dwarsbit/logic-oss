@@ -1,4 +1,4 @@
-import { key, sentences, within, type Formula } from "./formula";
+import { key, sentences, within, type Formula } from "./formula.js";
 
 /** Which sentences are true, by letter. */
 export type Row = Readonly<Record<string, boolean>>;

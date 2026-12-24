@@ -1,4 +1,4 @@
-import { tidyDepths } from "./edit";
+import { tidyDepths } from "./edit.js";
 import {
   newId,
   RULES,
@@ -9,8 +9,8 @@ import {
   type ProofDoc,
   type RuleId,
   type TableDoc,
-} from "./model";
-import type { World } from "./models";
+} from "./model.js";
+import type { World } from "./models.js";
 
 type Fields = Record<string, unknown>;
 

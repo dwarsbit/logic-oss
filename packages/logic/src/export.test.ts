@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { exercise } from "./exercise";
-import { formulaOf } from "./formula";
-import { formulaTex, proofTex, tableTex, treeTex } from "./latex";
-import { fromLink, toLink } from "./link";
-import { emptyTable, readTable, type ProofDoc, type TableDoc } from "./model";
+import { exercise } from "./exercise.js";
+import { formulaOf } from "./formula.js";
+import { formulaTex, proofTex, tableTex, treeTex } from "./latex.js";
+import { fromLink, toLink } from "./link.js";
+import { emptyTable, readTable, type ProofDoc, type TableDoc } from "./model.js";
 import {
   proofPicture,
   type Picture,
@@ -12,10 +12,10 @@ import {
   toSvg,
   treePicture,
   worldPicture,
-} from "./picture";
-import { toPdf } from "./pdf";
-import { readDoc } from "./read";
-import { dice, proof } from "./testing";
+} from "./picture.js";
+import { toPdf } from "./pdf.js";
+import { readDoc } from "./read.js";
+import { dice, proof } from "./testing.js";
 
 const table: TableDoc = {
   ...emptyTable("Late train"),

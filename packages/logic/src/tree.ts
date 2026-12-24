@@ -1,6 +1,6 @@
-import { endOf, readCites, type Checked } from "./check";
-import type { Formula } from "./formula";
-import type { RuleId } from "./model";
+import { endOf, readCites, type Checked } from "./check.js";
+import type { Formula } from "./formula.js";
+import type { RuleId } from "./model.js";
 
 /** A proof as a tree: what a formula follows from is above it. */
 export interface TreeNode {

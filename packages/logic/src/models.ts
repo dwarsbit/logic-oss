@@ -6,8 +6,8 @@ import {
   predicates as predicatesIn,
   sentences,
   type Formula,
-} from "./formula";
-import { MOST_LETTERS, rowsOf, value } from "./truth";
+} from "./formula.js";
+import { MOST_LETTERS, rowsOf, value } from "./truth.js";
 
 /** A small world to read formulas in: its things are 0, 1, 2 and so on. */
 export interface World {

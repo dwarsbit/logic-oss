@@ -7,8 +7,8 @@ import {
   type Binary,
   type Formula,
   type Quantified,
-} from "./formula";
-import { RULES, type RuleBook, type RuleId } from "./model";
+} from "./formula.js";
+import { RULES, type RuleBook, type RuleId } from "./model.js";
 
 /** What a rule takes: a line, or a subproof from its assumption to its last line. */
 export type Source = Formula | readonly [assumption: Formula, last: Formula];

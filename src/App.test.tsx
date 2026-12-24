@@ -153,10 +153,10 @@ it("says how a sign works after a wrong value, and not what the value is", () =>
   expect(status()).toBe("1 of 20 filled in");
 });
 
-it("shows the account at the far right, and nothing about one when signed out", async () => {
+it("shows the account at the far right, and a way in when signed out", async () => {
   await act(async () => {});
   expect(page.querySelector(".account-menu")).toBeNull();
-  expect(page.textContent).not.toContain("Sign in");
+  expect(page.querySelector(".bar")!.lastElementChild!.textContent).toBe("Sign in");
 
   me = { id: "u1", name: "Sam Jansen", email: "sam@example.org", plan: "plus" };
   await act(async () => {
@@ -164,6 +164,19 @@ it("shows the account at the far right, and nothing about one when signed out", 
     await new Promise((done) => setTimeout(done, 20));
   });
   expect(page.querySelector(".bar")!.lastElementChild!.textContent).toBe("SJ");
+});
+
+it("saves only what there is, with ⌘S or Ctrl+S too", async () => {
+  await act(async () => {});
+  click("Truth table");
+  click("Save");
+  expect(page.textContent).toContain("There is nothing to save yet.");
+  expect(document.querySelector("dialog")).toBeNull();
+
+  act(() => page.querySelector<HTMLElement>(".bar-home")!.click());
+  click("Late train");
+  press("s", { ctrlKey: true });
+  expect(document.querySelector("dialog")?.textContent).toContain("account");
 });
 
 it("opens the list of apps from its icon", () => {

@@ -1,17 +1,44 @@
 import { AppSwitcher } from "@scholarkit/account-menu";
 import { t } from "@scholarkit/i18n";
 import { newId, toLink, type Doc } from "@scholarkit/logic";
+import { exportsOf, openFile, viewsOf, type View } from "@scholarkit/logic-editor";
 import { showMenu, type MenuItem } from "@scholarkit/menu";
-import { Avatar, type AccountState } from "@scholarkit/project-files";
+import { Avatar, OpenWork, type AccountState } from "@scholarkit/project-files";
 import { useTheme } from "@scholarkit/settings";
-import { IconButton, linkTo, MOD, SHIFT_MOD, toast } from "@scholarkit/small-app";
-import { ChevronDown, Ellipsis, Link, Plus, Redo2, Send, Undo2 } from "lucide-react";
-import { server } from "@/lib/account";
-import { openFile } from "@/lib/open-file";
-import { add, canRedo, canUndo, close, redo, show, undo } from "@/lib/shelf";
+import {
+  IconButton,
+  isSaveKey,
+  linkTo,
+  MOD,
+  SHIFT_MOD,
+  toast,
+} from "@scholarkit/small-app";
+import {
+  ChevronDown,
+  Ellipsis,
+  Link,
+  Plus,
+  Redo2,
+  Save,
+  Send,
+  Undo2,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { openWork, server } from "@/lib/projects";
+import {
+  add,
+  canRedo,
+  canUndo,
+  close,
+  home,
+  keepNow,
+  redo,
+  show,
+  undo,
+} from "@/lib/shelf";
 import { theme } from "@/lib/theme";
-import { viewsOf, type View } from "@/lib/views";
 import { Logo } from "./Logo";
+import { Saving } from "./Save";
 
 /** The same in every language. */
 const NAME = "Logic";
@@ -66,10 +93,56 @@ export function Header({
   onSettings: () => void;
   onExport: () => void;
 }) {
+  // Someone who signed in to save comes back to go on with that.
+  const [saving, setSaving] = useState<{ elsewhere: boolean } | null>(() =>
+    new URLSearchParams(window.location.search).has("save")
+      ? { elsewhere: false }
+      : null,
+  );
+  const [opening, setOpening] = useState(false);
   const chosen = useTheme(theme);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("save")) return;
+    url.searchParams.delete("save");
+    window.history.replaceState(null, "", url);
+  }, []);
+
+  const save = (elsewhere: boolean) => {
+    if (!doc) return;
+    if (!exportsOf(doc, null).length)
+      return toast({
+        text: t("There is nothing to save yet. Write a formula first."),
+      });
+    // Signing in leaves the page.
+    keepNow();
+    setSaving({ elsewhere });
+  };
+  const latest = useRef(save);
+  useEffect(() => {
+    latest.current = save;
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!isSaveKey(event)) return;
+      // Never the browser's own dialog, which saves the page.
+      event.preventDefault();
+      if (!document.querySelector("dialog[open]")) latest.current(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const open = (url: string) => () => void window.open(url, "_blank", "noopener");
   const menu: MenuItem[] = [
-    { label: t("Open a file…"), onSelect: () => void openFile() },
+    ...(account
+      ? [{ label: t("Open from a project…"), onSelect: () => setOpening(true) }]
+      : []),
+    { label: t("Open a file…"), onSelect: () => void openFile(add) },
+    ...(doc && home(doc.id)
+      ? [{ label: t("Save as a new file…"), onSelect: () => save(true) }]
+      : []),
     ...(doc ? [{ label: t("Settings…"), onSelect: onSettings }] : []),
     "separator",
     {
@@ -199,20 +272,49 @@ export function Header({
           </button>
           <button
             type="button"
-            className="button is-primary"
+            className="button"
             onClick={onExport}
             aria-label={t("Export…")}
           >
             <Send aria-hidden />
             <span>{t("Export…")}</span>
           </button>
+          <button
+            type="button"
+            className="button is-primary"
+            onClick={() => save(false)}
+            aria-label={t("Save")}
+            title={`${t("Save to a project")} (${MOD}S)`}
+          >
+            <Save aria-hidden />
+            <span>{t("Save")}</span>
+          </button>
         </>
       )}
       <IconButton label={t("More")} onClick={(event) => below(event, menu, true)}>
         <Ellipsis aria-hidden />
       </IconButton>
-      {/* Logic keeps nothing in an account, so it doesn't ask anyone to sign in. */}
-      {account && <Avatar server={server} account={account} signOut={signOut} />}
+      <Avatar server={server} account={account} signOut={signOut} />
+      {saving && doc && (
+        <Saving
+          doc={doc}
+          account={account}
+          elsewhere={saving.elsewhere}
+          onExport={() => {
+            setSaving(null);
+            onExport();
+          }}
+          onClose={() => setSaving(null)}
+        />
+      )}
+      {opening && (
+        <OpenWork
+          server={server}
+          kind="logic"
+          onOpen={openWork}
+          onClose={() => setOpening(false)}
+        />
+      )}
     </header>
   );
 }
