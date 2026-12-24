@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-24)
 
 - **Logic** is our app for truth tables and proofs, in your browser at logic.scholarkit.app.
 - **Truth tables**: for an argument, a formula or two formulas to compare. Rows that are a counterexample are marked, and Logic suggests a premise that makes the argument valid.
