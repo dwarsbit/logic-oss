@@ -1,9 +1,12 @@
+import { AppSwitcher } from "@scholarkit/account-menu";
 import { t } from "@scholarkit/i18n";
 import { newId, toLink, type Doc } from "@scholarkit/logic";
 import { showMenu, type MenuItem } from "@scholarkit/menu";
+import { Avatar, type AccountState } from "@scholarkit/project-files";
 import { useTheme } from "@scholarkit/settings";
 import { IconButton, linkTo, MOD, SHIFT_MOD, toast } from "@scholarkit/small-app";
 import { ChevronDown, Ellipsis, Link, Plus, Redo2, Send, Undo2 } from "lucide-react";
+import { server } from "@/lib/account";
 import { openFile } from "@/lib/open-file";
 import { add, canRedo, canUndo, close, redo, show, undo } from "@/lib/shelf";
 import { theme } from "@/lib/theme";
@@ -53,7 +56,9 @@ export function Header({
   onView,
   onSettings,
   onExport,
-}: {
+  account,
+  signOut,
+}: AccountState & {
   docs: readonly Doc[];
   doc: Doc | undefined;
   view: View;
@@ -93,6 +98,7 @@ export function Header({
       onSelect: () => show(one.id),
     })),
     "separator",
+    { label: t("Copy link"), onSelect: () => void copyLink(own) },
     {
       label: t("Duplicate"),
       onSelect: () =>
@@ -111,13 +117,15 @@ export function Header({
 
   return (
     <header className="bar">
+      <AppSwitcher app="logic" place="header">
+        <Logo />
+      </AppSwitcher>
       <button
         type="button"
         className="bar-home"
         title={t("All your work")}
         onClick={() => show(null)}
       >
-        <Logo />
         <span className="bar-name">{NAME}</span>
       </button>
       {doc && (
@@ -182,7 +190,7 @@ export function Header({
           </span>
           <button
             type="button"
-            className="button"
+            className="button bar-link"
             onClick={() => void copyLink(doc)}
             aria-label={t("Copy link")}
           >
@@ -203,6 +211,8 @@ export function Header({
       <IconButton label={t("More")} onClick={(event) => below(event, menu, true)}>
         <Ellipsis aria-hidden />
       </IconButton>
+      {/* Logic keeps nothing in an account, so it doesn't ask anyone to sign in. */}
+      {account && <Avatar server={server} account={account} signOut={signOut} />}
     </header>
   );
 }

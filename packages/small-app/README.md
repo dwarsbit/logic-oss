@@ -7,6 +7,7 @@ What the small browser apps share. These apps have no server: a document stays i
 - `historyKey`, `MOD` and `SHIFT_MOD` for keyboard shortcuts
 - `toast` and `Toaster` for a short note at the bottom of the window
 - `IconButton`
+- `PreviewCard`: a card with a picture beside the button you point at, such as an example. Its look is in `preview-card.css`, which `frame.css` includes
 - `frame.css`: buttons, fields, the header, the page to start something new and the export dialog, on the editor package's tokens
 
-It holds no text, so it has no catalogs: an app passes its own labels. Logic uses it.
+It holds no text, so it has no catalogs: an app passes its own labels. Logic uses all of it, Automata the preview card.

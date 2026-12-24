@@ -31,6 +31,7 @@ COPY packages/writing/package.json packages/writing/
 COPY packages/illustrations/package.json packages/illustrations/
 COPY packages/account-menu/package.json packages/account-menu/
 COPY packages/collab/package.json packages/collab/
+COPY packages/project-files/package.json packages/project-files/
 COPY apps/logic/package.json apps/logic/
 RUN pnpm install --frozen-lockfile --ignore-scripts --filter @scholarkit/logic-app...
 COPY packages/editor packages/editor
@@ -49,6 +50,7 @@ COPY packages/writing packages/writing
 COPY packages/illustrations packages/illustrations
 COPY packages/account-menu packages/account-menu
 COPY packages/collab packages/collab
+COPY packages/project-files packages/project-files
 COPY apps/logic apps/logic
 # The editor imports @scholarkit/words, @scholarkit/search, @scholarkit/argdown and
 # @scholarkit/passages from their build output (dist/).

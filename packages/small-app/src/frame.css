@@ -1,3 +1,5 @@
+@import "./preview-card.css";
+
 /* The frame of a small app, on the tokens of the editor package (tokens.css). An app sets its own
    color, --canvas, --good and --bad. */
 .app {

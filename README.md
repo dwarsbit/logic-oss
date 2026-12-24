@@ -69,7 +69,8 @@ Logic is one of nine open-source apps for students and academics.
 ## Develop
 
 Logic is a React app in `src/`, on the engine in `packages/logic`.
-There is no server: documents stay in the browser's local storage.
+Documents stay in the browser's local storage. The Scholarkit server is only
+asked who is signed in, to show the account.
 
 This repository mirrors Logic's folder in the Scholarkit monorepo, where
 it is developed, and is updated with every change there. Pull requests are

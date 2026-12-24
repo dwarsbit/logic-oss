@@ -7,6 +7,7 @@ import { fromLink, toLink } from "./link";
 import { emptyTable, readTable, type ProofDoc, type TableDoc } from "./model";
 import {
   proofPicture,
+  type Picture,
   tablePicture,
   toSvg,
   treePicture,
@@ -100,6 +101,32 @@ describe("LaTeX", () => {
 });
 
 describe("pictures", () => {
+  const texts = ({ marks }: Picture) =>
+    marks.flatMap((mark) => (mark.is === "text" ? [mark.text] : []));
+  const against = ({ marks }: Picture) =>
+    marks.flatMap((mark) =>
+      mark.is === "band" && mark.kind === "against" ? [mark.box] : [],
+    );
+
+  it("leave the values of a table to fill in open", () => {
+    const [full, blank] = [
+      tablePicture(table)!,
+      tablePicture(table, "times", { blank: true })!,
+    ];
+    expect(blank.box).toEqual(full.box);
+    expect(against(full)).not.toEqual([]);
+    expect(against(blank)).toEqual([]);
+    // The rows of the letters are still there: 3 letters in 8 rows.
+    expect(texts(blank).filter((text) => /^[TF]$/.test(text))).toHaveLength(24);
+  });
+
+  it("mark the lines of a proof that are wrong", () => {
+    expect(against(proofPicture(chain))).toEqual([]);
+    expect(against(proofPicture(chain, "times", { wrong: [6] }))).toMatchObject([
+      { y: 6 * 27, height: 27 },
+    ]);
+  });
+
   it("are SVG and PDF files", () => {
     const pictures = [
       tablePicture(table)!,

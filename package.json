@@ -19,10 +19,12 @@
     "prepare": "pnpm --filter @scholarkit/argdown --filter @scholarkit/i18n --filter @scholarkit/passages --filter @scholarkit/search --filter @scholarkit/words build"
   },
   "dependencies": {
+    "@scholarkit/account-menu": "workspace:*",
     "@scholarkit/editor": "workspace:*",
     "@scholarkit/i18n": "workspace:*",
     "@scholarkit/logic": "workspace:*",
     "@scholarkit/menu": "workspace:*",
+    "@scholarkit/project-files": "workspace:*",
     "@scholarkit/settings": "workspace:*",
     "@scholarkit/small-app": "workspace:*",
     "@scholarkit/updates": "workspace:*",

@@ -1,5 +1,6 @@
 import { t } from "@scholarkit/i18n";
 import type { Doc } from "@scholarkit/logic";
+import { useAccount, type AccountState } from "@scholarkit/project-files";
 import { historyKey, toast, Toaster } from "@scholarkit/small-app";
 import { useEffect, useState } from "react";
 import { ExportDialog } from "./components/ExportDialog";
@@ -8,6 +9,7 @@ import { ProofView } from "./components/ProofView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { StartView } from "./components/StartView";
 import { TableView } from "./components/TableView";
+import { server } from "./lib/account";
 import { LookContext } from "./lib/look";
 import { openLogic } from "./lib/open-file";
 import { useCounterexample } from "./lib/search";
@@ -22,6 +24,7 @@ const openLink = () => {
 export function App() {
   const { docs, open } = useShelf();
   const doc = docs.find(({ id }) => id === open);
+  const session = useAccount(server);
   const [views, setViews] = useState<Record<string, View>>({});
 
   useEffect(() => {
@@ -79,6 +82,7 @@ export function App() {
           docs={docs}
           doc={doc}
           chosen={views[doc.id]}
+          session={session}
           onView={(view) => {
             setViews({ ...views, [doc.id]: view });
             if (doc.kind === "proof" && (view === "lines" || view === "tree"))
@@ -94,6 +98,7 @@ export function App() {
             onView={() => {}}
             onSettings={() => {}}
             onExport={() => {}}
+            {...session}
           />
           <StartView docs={docs} />
         </>
@@ -108,11 +113,13 @@ function Open({
   docs,
   doc,
   chosen,
+  session,
   onView,
 }: {
   docs: readonly Doc[];
   doc: Doc;
   chosen: View | undefined;
+  session: AccountState;
   onView: (view: View) => void;
 }) {
   const [dialog, setDialog] = useState<"settings" | "export" | null>(null);
@@ -134,6 +141,7 @@ function Open({
         onView={onView}
         onSettings={settings}
         onExport={() => setDialog("export")}
+        {...session}
       />
       {doc.kind === "table" ? (
         <TableView doc={doc} view={view} onSettings={settings} />

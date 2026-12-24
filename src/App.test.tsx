@@ -1,14 +1,21 @@
 // @vitest-environment happy-dom
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { App } from "./App";
 
 let root: Root;
 let page: HTMLElement;
+/** Who the server says is signed in. */
+let me: object | null = null;
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  vi.stubGlobal("fetch", () =>
+    Promise.resolve(
+      me ? Response.json(me) : Response.json({ error: "x" }, { status: 401 }),
+    ),
+  );
   page = document.createElement("div");
   document.body.append(page);
   root = createRoot(page);
@@ -21,6 +28,8 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   page.remove();
+  me = null;
+  vi.unstubAllGlobals();
 });
 
 const field = (label: string) => {
@@ -30,7 +39,7 @@ const field = (label: string) => {
 };
 const button = (text: string) => {
   const found = [...page.querySelectorAll("button")].find(
-    (own) => own.textContent.includes(text) || own.ariaLabel === text,
+    (own) => own.textContent.includes(text) || own.getAttribute("aria-label") === text,
   );
   if (!found) throw new Error(`No button “${text}”`);
   return found;
@@ -90,6 +99,37 @@ it("checks a proof while it is written", () => {
   expect(page.querySelectorAll(".proof-line").length).toBeLessThan(6);
 });
 
+it("takes an empty premise away when the caret leaves it", async () => {
+  const premises = () =>
+    [...page.querySelectorAll<HTMLInputElement>('input[aria-label^="Premise"]')].map(
+      ({ value }) => value,
+    );
+  const settle = () => act(() => new Promise((done) => setTimeout(done, 20)));
+  click("Truth table");
+  type("Premise 1", "P");
+  click("Add a premise");
+  await settle();
+  expect(premises()).toEqual(["P", ""]);
+  expect(document.activeElement).toBe(field("Premise 2"));
+  // Once more goes to the empty one.
+  click("Add a premise");
+  expect(premises()).toEqual(["P", ""]);
+
+  act(() => field("Premise 2").blur());
+  await settle();
+  expect(premises()).toEqual(["P"]);
+
+  // The caret stays where it went, also when that field moves up.
+  click("Add a premise");
+  type("Premise 2", "Q");
+  act(() => field("Premise 1").focus());
+  type("Premise 1", "");
+  act(() => field("Premise 2").focus());
+  await settle();
+  expect(premises()).toEqual(["Q"]);
+  expect(document.activeElement).toBe(field("Premise 1"));
+});
+
 it("finds the row that is a counterexample", () => {
   click("Truth table");
   type("Premise 1", "P | Q");
@@ -111,4 +151,22 @@ it("says how a sign works after a wrong value, and not what the value is", () =>
   press("t");
   expect(page.textContent).not.toContain("Look at row");
   expect(status()).toBe("1 of 20 filled in");
+});
+
+it("shows the account at the far right, and nothing about one when signed out", async () => {
+  await act(async () => {});
+  expect(page.querySelector(".account-menu")).toBeNull();
+  expect(page.textContent).not.toContain("Sign in");
+
+  me = { id: "u1", name: "Sam Jansen", email: "sam@example.org", plan: "plus" };
+  await act(async () => {
+    document.dispatchEvent(new Event("visibilitychange"));
+    await new Promise((done) => setTimeout(done, 20));
+  });
+  expect(page.querySelector(".bar")!.lastElementChild!.textContent).toBe("SJ");
+});
+
+it("opens the list of apps from its icon", () => {
+  act(() => page.querySelector<HTMLElement>(".app-switcher-trigger")!.click());
+  expect(page.querySelector('[aria-current="true"]')?.textContent).toContain("Logic");
 });

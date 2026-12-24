@@ -2,7 +2,7 @@
 
 - Every piece of user-facing text (interface strings, errors, docs, README, changelog) follows [CONTENT.md](CONTENT.md). It is Polemic's content style; where it says Polemic, read Logic.
 - The interface follows the Polemic UI kit, as the other apps do: the editor package's tokens (mauve grays), with lake `#2C7899` as Logic's one tint (`src/index.css`), 28px rows, sentence case. A document is one centered sheet, like a page of a textbook, and what is wrong with a line is said right under it. Formulas are set in KaTeX's fonts (`Logic Math`), also in text fields. Green and red only mean valid and not valid.
-- Logic runs in the browser only and has no server: documents stay in local storage, and a link holds the whole document after its `#`. Don't mention accounts in its texts.
+- Logic runs in the browser only: documents stay in local storage, never on the server, which is only asked who is signed in, for the avatar, and a link holds the whole document after its `#`. Don't mention accounts in its texts.
 - The engine is the workspace package `packages/logic` (`@scholarkit/logic`): no interface and no text in it. What it finds comes back as data, and `src/lib` puts it into words.
 - A hint names the next useful step. Logic never writes the whole proof.
 - What every small app has (kept documents, links, undo, toasts, the header's look) is in `packages/small-app` (`@scholarkit/small-app`). It holds no text.

@@ -12,3 +12,7 @@
 - **Your textbook's way**: choose the signs, turn rules off and give them the names you know.
 - **Export…**: LaTeX code for Polemic, a picture for Cursive, or a file as SVG, PNG or PDF.
 - **Copy link**: send someone a copy of your table or proof.
+- **Examples**: point at an example on the start page to see its table or proof in a card.
+- An empty premise goes away when you leave it.
+- **App list**: Logic's icon at the top left opens a list of the Scholarkit home and all our apps, so you can go from one to another.
+- **Account**: when you're signed in to Scholarkit, your account shows at the top right. Your documents stay in your browser.

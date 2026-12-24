@@ -1,10 +1,12 @@
 import { t } from "@scholarkit/i18n";
 import type { Doc } from "@scholarkit/logic";
+import { PreviewCard } from "@scholarkit/small-app";
 import { FolderOpen, X } from "lucide-react";
 import { EXAMPLES } from "@/lib/examples";
 import { newProof, newTable } from "@/lib/new";
 import { openFile } from "@/lib/open-file";
 import { add, show } from "@/lib/shelf";
+import { ExamplePreview } from "./ExamplePreview";
 import { closeDoc } from "./Header";
 import { KindIcon } from "./KindIcon";
 
@@ -64,10 +66,12 @@ export function StartView({ docs }: { docs: readonly Doc[] }) {
         <h2>{t("Examples")}</h2>
         <div className="start-examples">
           {EXAMPLES.map(({ id, name, kind, make }) => (
-            <button key={id} type="button" onClick={() => add(make())}>
-              <KindIcon kind={kind} />
-              {name}
-            </button>
+            <PreviewCard key={id} preview={() => <ExamplePreview doc={make()} />}>
+              <button type="button" onClick={() => add(make())}>
+                <KindIcon kind={kind} />
+                {name}
+              </button>
+            </PreviewCard>
           ))}
         </div>
         <h2>{t("From a file")}</h2>

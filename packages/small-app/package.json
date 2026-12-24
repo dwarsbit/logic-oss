@@ -10,7 +10,8 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./frame.css": "./src/frame.css"
+    "./frame.css": "./src/frame.css",
+    "./preview-card.css": "./src/preview-card.css"
   },
   "scripts": {
     "lint": "eslint .",

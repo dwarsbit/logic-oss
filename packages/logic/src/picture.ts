@@ -70,14 +70,21 @@ const around = (width: number, height: number): Box => ({
 
 const shown = (text: string, look: Look) => dressed(tidy(text), look);
 
-/** A truth table as a textbook prints it; null when a formula can't be read. */
-export function tablePicture(doc: TableDoc, face: Face = "times"): Picture | null {
+/**
+ * A truth table as a textbook prints it; null when a formula can't be read. With `blank` the
+ * values of the formulas are left open, for a table someone fills in.
+ */
+export function tablePicture(
+  doc: TableDoc,
+  face: Face = "times",
+  { blank = false }: { blank?: boolean } = {},
+): Picture | null {
   const readings = readTable(doc);
   if (!readings) return null;
   const table = tableOf(readings.map(({ formula }) => formula));
   const { letters, rows } = table;
   const found = find(doc.mode, table);
-  const against = found.is === "invalid" ? found.rows : [];
+  const against = found.is === "invalid" && !blank ? found.rows : [];
   const marks: Mark[] = [];
   const bands: Mark[] = [];
   const [row, head] = [25, 28];
@@ -137,9 +144,18 @@ export function tablePicture(doc: TableDoc, face: Face = "times"): Picture | nul
             box: { x: middle - 11, y: 0, width: 22, height },
             kind: "main",
           });
-        rows.forEach((values, i) =>
-          cell(middle, i, value(node, values), node === formula, node !== formula),
-        );
+        rows.forEach((values, i) => {
+          if (!blank)
+            cell(middle, i, value(node, values), node === formula, node !== formula);
+          else
+            marks.push({
+              is: "line",
+              from: { x: middle - 4, y: base(i) },
+              to: { x: middle + 4, y: base(i) },
+              width: 1,
+              quiet: true,
+            });
+        });
       }
       x += width;
     }
@@ -155,8 +171,12 @@ export function tablePicture(doc: TableDoc, face: Face = "times"): Picture | nul
   return { box: around(x, height), marks: [...bands, ...marks], face };
 }
 
-/** A proof with a bar for each subproof. */
-export function proofPicture(doc: ProofDoc, face: Face = "times"): Picture {
+/** A proof with a bar for each subproof, and a band behind the lines in `wrong`. */
+export function proofPicture(
+  doc: ProofDoc,
+  face: Face = "times",
+  { wrong = [] }: { wrong?: readonly number[] } = {},
+): Picture {
   const lines = fullLines(doc);
   const scopes = scopesOf(lines);
   const marks: Mark[] = [];
@@ -210,7 +230,16 @@ export function proofPicture(doc: ProofDoc, face: Face = "times"): Picture {
     text(after, i, cites, {});
     right = Math.max(right, after + widthOf(cites, "words", face) * SIZE);
   });
-  return { box: around(right, Math.max(1, lines.length) * row), marks, face };
+  const bands = wrong.map((i): Mark => ({
+    is: "band",
+    box: { x: 0, y: i * row, width: right, height: row },
+    kind: "against",
+  }));
+  return {
+    box: around(right, Math.max(1, lines.length) * row),
+    marks: [...bands, ...marks],
+    face,
+  };
 }
 
 /** Part of a tree: the formula at the bottom starts at `at` and is `own` wide. */

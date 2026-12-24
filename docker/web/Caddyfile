@@ -8,8 +8,9 @@
 	encode zstd gzip
 
 	# Scripts only from the app's own files: a shared link holds what someone else typed, and that
-	# text must never run as script here. Nothing is loaded from or sent to another site.
-	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+	# text must never run as script here. Nothing is sent to another site, and only the photo
+	# of the account comes from one: Scholarkit's account host, or where someone signed in.
+	header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 
 	# Vite puts a content hash in these file names.
 	handle /assets/* {

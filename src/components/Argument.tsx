@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react";
-import { change } from "@/lib/shelf";
+import { change, replace } from "@/lib/shelf";
 import { formulaProblem } from "@/lib/words";
 import { FormulaField } from "./FormulaField";
 
@@ -29,10 +29,12 @@ export function Argument({
   const mode = doc.kind === "table" ? doc.mode : "argument";
   const [typing, setTyping] = useState<string | null>(null);
   const next = useRef<number | null>(null);
+  const caret = useRef<number | null>(null);
   useEffect(() => {
     if (next.current === null) return;
-    focusPremise(root.current, next.current);
-    next.current = null;
+    const field = focusPremise(root.current, next.current);
+    if (caret.current !== null) field?.setSelectionRange(caret.current, caret.current);
+    next.current = caret.current = null;
   });
   // Something new starts with writing it.
   const isNew = !doc.conclusion && doc.premises.every((text) => !text);
@@ -43,6 +45,35 @@ export function Argument({
   }, []);
   const premises = mode === "compare" ? doc.premises.slice(0, 1) : doc.premises;
 
+  // An empty premise next to others goes away when the caret leaves it.
+  const left =
+    mode === "argument" &&
+    premises.length > 1 &&
+    premises.some((text, i) => !text.trim() && typing !== `${i}`);
+  useEffect(() => {
+    if (!left) return;
+    const tidyUp = () => {
+      // Not while the mouse is down: what it is pressing would move away from under it.
+      if (document.querySelector(":active")) {
+        timer = window.setTimeout(tidyUp, 40);
+        return;
+      }
+      // The caret is still here when the reader only went to another window.
+      const field = root.current?.querySelector<HTMLInputElement>("input:focus");
+      const at = Number(field?.closest<HTMLElement>("[data-field]")?.dataset.field);
+      const stays = (text: string, i: number) => !!text.trim() || i === at;
+      const kept = doc.premises.filter(stays);
+      if (kept.length === doc.premises.length) return;
+      if (field && at >= 0) {
+        next.current = doc.premises.slice(0, at).filter(stays).length;
+        caret.current = field.selectionStart;
+      }
+      replace(withPremises(doc, kept.length ? kept : [""]));
+    };
+    let timer = window.setTimeout(tidyUp);
+    return () => window.clearTimeout(timer);
+  }, [left, doc, root]);
+
   const setPremise = (at: number, text: string) =>
     change(
       withPremises(
@@ -52,7 +83,13 @@ export function Argument({
       `premise:${at}`,
     );
   const insert = (at: number) => {
-    change(withPremises(doc, doc.premises.toSpliced(at, 0, "")));
+    const empty = doc.premises.findIndex((text) => !text.trim());
+    if (empty >= 0) {
+      focusPremise(root.current, empty);
+      return;
+    }
+    // Nothing to undo until something is in it.
+    replace(withPremises(doc, doc.premises.toSpliced(at, 0, "")));
     next.current = at;
   };
   const remove = (at: number) => {
@@ -166,5 +203,8 @@ export function Argument({
   );
 }
 
-export const focusPremise = (root: HTMLElement | null, at: number) =>
-  root?.querySelector<HTMLInputElement>(`[data-field="${at}"] input`)?.focus();
+export function focusPremise(root: HTMLElement | null, at: number) {
+  const field = root?.querySelector<HTMLInputElement>(`[data-field="${at}"] input`);
+  field?.focus();
+  return field;
+}

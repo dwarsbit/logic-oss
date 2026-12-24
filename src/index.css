@@ -2,6 +2,7 @@
 @import "@scholarkit/editor/tokens.css";
 @import "@scholarkit/updates/updates.css";
 @import "@scholarkit/menu/menu.css";
+@import "@scholarkit/account-menu/account-menu.css";
 @import "@scholarkit/small-app/frame.css";
 /* The classes of the editor package's dialogs and dropdowns. */
 @source "../node_modules/@scholarkit/editor/src/components/Dialog.tsx";
@@ -1227,7 +1228,8 @@ input[type="checkbox"] {
   }
 }
 @media (max-width: 640px) {
-  .bar-name,
+  .bar-home,
+  .bar-link,
   .bar-slash {
     display: none;
   }
@@ -1296,4 +1298,26 @@ input[type="checkbox"] {
     width: auto;
     overflow-x: auto;
   }
+}
+
+/* ---------- What an example looks like, on the start page ---------- */
+.example-preview {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.example-preview > p {
+  font-size: 14px;
+  word-spacing: 3px;
+}
+.example-preview .therefore {
+  padding: 0 9px;
+}
+/* In a narrow window the picture gets smaller. */
+.example-preview > svg {
+  max-width: 100%;
+}
+/* The card is lighter than the page in the dark. */
+.dark .example-preview {
+  --bad-soft: color-mix(in oklab, var(--bad) 24%, var(--popover));
 }
