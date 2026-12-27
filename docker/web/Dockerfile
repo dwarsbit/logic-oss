@@ -21,6 +21,7 @@ COPY packages/logic-editor/package.json packages/logic-editor/
 COPY packages/small-app/package.json packages/small-app/
 COPY packages/argdown/package.json packages/argdown/
 COPY packages/diagrams/package.json packages/diagrams/
+COPY packages/assistant/package.json packages/assistant/
 COPY packages/passages/package.json packages/passages/
 COPY packages/i18n/package.json packages/i18n/
 COPY packages/words/package.json packages/words/
@@ -41,6 +42,7 @@ COPY packages/logic-editor packages/logic-editor
 COPY packages/small-app packages/small-app
 COPY packages/argdown packages/argdown
 COPY packages/diagrams packages/diagrams
+COPY packages/assistant packages/assistant
 COPY packages/passages packages/passages
 COPY packages/i18n packages/i18n
 COPY packages/words packages/words

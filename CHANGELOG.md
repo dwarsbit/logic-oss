@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (unreleased)
+
+- **New icon**: Logic's icon now has a white page, like the icons of our other apps.
+
 ## 0.2.0 (2026-12-27)
 
 - **Save**: with a Scholarkit account, save your tables and proofs to a project in Cursive, Polemic or Binder, on every plan. Open them again with **Open from a project…**, or with **Open in Logic** in Binder. In Cursive you change them on the page itself.

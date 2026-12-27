@@ -53,12 +53,12 @@
 }
 .logo path {
   fill: none;
-  stroke: #fafafa;
+  stroke: #2c7899;
   stroke-linecap: round;
-  stroke-width: 3;
+  stroke-width: 57.68;
 }
 /* The icon keeps its own color on dark paper. */
-.logo rect {
+.logo-tile {
   fill: #2c7899;
 }
 .bar-switch {
