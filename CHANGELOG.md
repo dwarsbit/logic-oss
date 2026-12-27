@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-27)
 
 - **Save**: with a Scholarkit account, save your tables and proofs to a project in Cursive, Polemic or Binder, on every plan. Open them again with **Open from a project…**, or with **Open in Logic** in Binder. In Cursive you change them on the page itself.
 - **Saved in…**: a table or proof from a project shows where it is saved above its name, and whether you changed it since.
