@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.2 (unreleased)
+## 0.2.2 (2026-12-28)
 
 - **Dark mode**: main buttons have a thin border, as they have in light mode.
 
