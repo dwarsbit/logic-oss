@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 (unreleased)
+
+- **App list**: in dark mode, the Scholarkit icon in the list behind Logic's icon has a dark tile and lighter colors, so its shapes are easier to see.
+
 ## 0.2.2 (2026-12-28)
 
 - **Dark mode**: main buttons have a thin border, as they have in light mode.
