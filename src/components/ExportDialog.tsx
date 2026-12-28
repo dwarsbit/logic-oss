@@ -2,7 +2,13 @@ import { t } from "@scholarkit/i18n";
 import { rich } from "@scholarkit/i18n/react";
 import { BUTTON, Dialog, PRIMARY_BUTTON } from "@scholarkit/editor/components/Dialog";
 import { toPdf, type Doc } from "@scholarkit/logic";
-import { FILE_END, svgOf, useExports, type Export } from "@scholarkit/logic-editor";
+import {
+  FILE_END,
+  svgOf,
+  useExports,
+  type Export,
+  type View,
+} from "@scholarkit/logic-editor";
 import { download, fileName, toast, toPng } from "@scholarkit/small-app";
 import { FileText, Image as ImageIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -16,12 +22,23 @@ const WHITE = "#ffffff";
 
 const pngOf = async (own: Export) => toPng(await svgOf(own, WHITE, PNG_SCALE));
 
-export function ExportDialog({ doc, onClose }: { doc: Doc; onClose: () => void }) {
+export function ExportDialog({
+  doc,
+  view,
+  onClose,
+}: {
+  doc: Doc;
+  /** What is on screen: the dialog opens on that part. */
+  view: View;
+  onClose: () => void;
+}) {
   const parts = useExports(doc);
-  const [way, setWay] = useState<Way>(parts.length ? "polemic" : "file");
-  const [name, setName] = useState(
-    doc.kind === "proof" && doc.view === "tree" ? t("Tree") : "",
-  );
+  // Until someone picks. A counterexample is found while the dialog is open, and has no LaTeX code.
+  const [pickedWay, setWay] = useState<Way | null>(null);
+  const [pickedName, setName] = useState<string | null>(null);
+  const way =
+    pickedWay ?? (!parts.length ? "file" : view === "world" ? "picture" : "polemic");
+  const name = pickedName ?? parts.find(({ id }) => id === view)?.name;
   const own = way === "polemic" ? parts.filter(({ latex }) => latex) : parts;
   const part = own.find((one) => one.name === name) ?? own[0];
   const file = fileName(doc.name, "logic");

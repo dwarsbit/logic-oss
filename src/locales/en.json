@@ -1,7 +1,6 @@
 {
   "This link is incomplete. Ask for it again, or copy all of it.": "This link is incomplete. Ask for it again, or copy all of it.",
   "This browser couldn’t keep your work. Export it or copy a link before you leave.": "This browser couldn’t keep your work. Export it or copy a link before you leave.",
-  "Tree": "Tree",
   "LaTeX code for your paper": "LaTeX code for your paper",
   "A picture for your page or slides": "A picture for your page or slides",
   "Picture": "Picture",
@@ -227,6 +226,7 @@
   "Everyone admires someone": "Everyone admires someone",
   "Peirce’s law": "Peirce’s law",
   "A proof to finish": "A proof to finish",
+  "Tree": "Tree",
   "All rules, with short names such as ∧I and MT": "All rules, with short names such as ∧I and MT",
   "Basic rules only": "Basic rules only",
   "The same names, without shortcuts such as MT and DeM": "The same names, without shortcuts such as MT and DeM",

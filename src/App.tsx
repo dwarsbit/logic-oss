@@ -176,7 +176,7 @@ function Open({
         onSettings={(open) => setDialog(open ? "settings" : null)}
       />
       {dialog === "export" && (
-        <ExportDialog doc={doc} onClose={() => setDialog(null)} />
+        <ExportDialog doc={doc} view={view} onClose={() => setDialog(null)} />
       )}
     </>
   );

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 (unreleased)
+
+- **App list**: the list behind Logic's icon at the top left shows the main apps and the smaller ones side by side, so it fits on your screen. **Dashboard** opens all your projects, and **Scholarkit home** and **Documentation** open our website.
+- **Export**: from **Counterexample**, **Export…** opens on the picture of the counterexample, not on the lines of the proof.
+- **Save to a project**: your work goes to the project you picked. The choice could jump back to another project while the window was open.
+
 ## 0.2.3 (2026-12-28)
 
 - **App list**: in dark mode, the Scholarkit icon in the list behind Logic's icon has a dark tile and lighter colors, so its shapes are easier to see.
