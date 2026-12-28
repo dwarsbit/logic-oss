@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (unreleased)
+
+- **Dark mode**: main buttons have a thin border, as they have in light mode.
+
 ## 0.2.1 (2026-12-27)
 
 - **New icon**: Logic's icon now has a white page, like the icons of our other apps.
