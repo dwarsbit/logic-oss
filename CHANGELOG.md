@@ -2,6 +2,7 @@
 
 ## 0.2.5 (unreleased)
 
+- **App list**: the list behind Logic's icon has our two new apps: Formula, for math, and Chart, for charts of your data.
 - **Fixed**: menus have a thin border again, not a double one.
 
 ## 0.2.4 (2026-12-28)
